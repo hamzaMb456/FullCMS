@@ -1,0 +1,177 @@
+<!-- Categories management page -->
+<div class="categories-container">
+  <div class="categories-header">
+    <h2>Product Categories</h2>
+    <button class="btn-primary" (click)="toggleAddForm()">
+      {{ showAddForm ? 'Cancel' : '+ Add New Category' }}
+    </button>
+  </div>
+
+  <p class="categories-description">Manage all product categories for your e-commerce store.</p>
+
+  <!-- Loading state -->
+  <div *ngIf="loading" class="loading-message">
+    <p>Loading categories...</p>
+  </div>
+
+  <!-- Error message -->
+  <div *ngIf="!loading && errorMessage" class="error-message">
+    <p>{{ errorMessage }}</p>
+  </div>
+
+  <!-- Add Category Form -->
+  <div class="add-category-form" *ngIf="showAddForm && !loading">
+    <h3>Add New Category</h3>
+    <div class="form-group">
+      <label for="category-name">Category Name *</label>
+      <input
+        type="text"
+        id="category-name"
+        [(ngModel)]="newCategoryName"
+        placeholder="Enter category name"
+        class="form-input"
+      />
+    </div>
+    <div class="form-group">
+      <label for="category-description">Description</label>
+      <textarea
+        id="category-description"
+        [(ngModel)]="newCategoryDescription"
+        placeholder="Enter category description"
+        class="form-textarea"
+        rows="3"
+      ></textarea>
+    </div>
+    <div class="form-group">
+      <label for="category-image">Image URL</label>
+      <input
+        type="url"
+        id="category-image"
+        [(ngModel)]="newCategoryImageUrl"
+        placeholder="Enter image URL (e.g., https://example.com/image.jpg)"
+        class="form-input"
+      />
+    </div>
+    <div class="form-group">
+      <label for="category-status">Status</label>
+      <select
+        id="category-status"
+        [(ngModel)]="newCategoryStatus"
+        class="form-input"
+      >
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+    <div class="form-actions">
+      <button class="btn-primary" (click)="addCategory()">Create Category</button>
+      <button class="btn-secondary" (click)="toggleAddForm()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Categories Grid -->
+  <div class="categories-grid" *ngIf="!loading && categories.length > 0">
+    <div class="category-card" *ngFor="let category of categories">
+      <div class="category-image-wrapper">
+        <img
+          [src]="category.image_url"
+          [alt]="category.name"
+          class="category-image"
+          onerror="this.src='https://images.unsplash.com/photo-1557821552-17105176677c?w=500&h=300&fit=crop'"
+        />
+      </div>
+      <div class="category-header-section">
+        <div class="category-title-section">
+          <h3 class="category-name">{{ category.name }}</h3>
+          <span class="category-status" [ngClass]="'status-' + category.status">
+            {{ category.status }}
+          </span>
+        </div>
+        <div class="category-actions">
+          <button class="btn-action btn-edit" (click)="openEditForm(category)" title="Edit category">Edit</button>
+          <button class="btn-action btn-delete" (click)="deleteCategory(category.id)" title="Delete category">Delete</button>
+        </div>
+      </div>
+      <p class="category-description">{{ category.description }}</p>
+      <div class="category-stats">
+        <div class="stat-item">
+          <span class="stat-label">Products</span>
+          <span class="stat-value">{{ category.productCount }}</span>
+        </div>
+      </div>
+      <div class="category-dates">
+        <div class="date-info">
+          <span class="date-label">Created:</span>
+          <span class="date-value">{{ formatDate(category.created_at) }}</span>
+        </div>
+        <div class="date-info">
+          <span class="date-label">Modified:</span>
+          <span class="date-value">{{ formatDate(category.last_modified) }}</span>
+        </div>
+      </div>
+      <button class="category-view-btn" [routerLink]="['/category', category.id]">View Category →</button>
+    </div>
+  </div>
+
+  <!-- Empty state message -->
+  <div class="no-categories" *ngIf="!loading && categories.length === 0">
+    <p>No categories yet. Create your first category to get started.</p>
+  </div>
+
+  <!-- Edit Category Modal -->
+  <div class="modal-overlay" *ngIf="showEditForm" (click)="closeEditForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Edit Category</h3>
+        <button class="modal-close" (click)="closeEditForm()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="edit-category-name">Category Name *</label>
+          <input
+            type="text"
+            id="edit-category-name"
+            [(ngModel)]="editCategoryName"
+            placeholder="Enter category name"
+            class="form-input"
+          />
+        </div>
+        <div class="form-group">
+          <label for="edit-category-description">Description</label>
+          <textarea
+            id="edit-category-description"
+            [(ngModel)]="editCategoryDescription"
+            placeholder="Enter category description"
+            class="form-textarea"
+            rows="3"
+          ></textarea>
+        </div>
+        <div class="form-group">
+          <label for="edit-category-image">Image URL</label>
+          <input
+            type="url"
+            id="edit-category-image"
+            [(ngModel)]="editCategoryImageUrl"
+            placeholder="Enter image URL"
+            class="form-input"
+          />
+        </div>
+        <div class="form-group">
+          <label for="edit-category-status">Status</label>
+          <select
+            id="edit-category-status"
+            [(ngModel)]="editCategoryStatus"
+            class="form-input"
+          >
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" (click)="updateCategory()">Save Changes</button>
+        <button class="btn-secondary" (click)="closeEditForm()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
